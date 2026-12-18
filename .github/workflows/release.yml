@@ -37,6 +37,7 @@ jobs:
           # vendor/ is the vendored-rqbit submodule that [patch.crates-io]
           # points at; without it cargo cannot resolve the patched crates.
           submodules: true
+          persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 

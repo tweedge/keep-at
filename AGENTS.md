@@ -9,8 +9,8 @@ guidance; every rule below is backed by a deterministic check.
   `cargo clippy --locked --all-targets -- -D warnings` - enforced by the
   `Rust checks` job in `.github/workflows/ci.yml`.
 - `cargo test --locked` - hermetic suite; enforced by `Rust checks`.
-- `shellcheck scripts/*.sh` and `bash -n scripts/*.sh` - enforced by the
-  `Shell checks` job.
+- `shellcheck scripts/*.sh` and `for script in scripts/*.sh; do bash -n "$script"; done`
+  - enforced by the `Shell checks` job.
 - `bats tests/shell` - enforced by the `Shell checks` job.
 - `semgrep scan --config .semgrep.yml --error --exclude target --exclude vendor .`
   - enforced by the `Semgrep SAST` job in `.github/workflows/security.yml`.

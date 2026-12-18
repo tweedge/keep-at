@@ -26,6 +26,7 @@ url=""
 while [ \$# -gt 0 ]; do
   case "\$1" in
     -o) out="\$2"; shift 2 ;;
+    -H) shift 2 ;;
     -*) shift ;;
     *) url="\$1"; shift ;;
   esac
@@ -35,7 +36,11 @@ if [ ! -f "$FIXTURES/\$name" ]; then
   echo "stub curl: missing fixture \$name" >&2
   exit 22
 fi
-cp "$FIXTURES/\$name" "\$out"
+if [ -z "\$out" ]; then
+  cat "$FIXTURES/\$name"
+else
+  cp "$FIXTURES/\$name" "\$out"
+fi
 STUB
   chmod +x "$STUBS/uname" "$STUBS/curl"
 
@@ -105,10 +110,39 @@ run_install() {
   [ ! -e "$INSTALL_DIR/keep-at" ]
 }
 
-@test "fails when the release does not publish SHA256SUMS" {
+@test "falls back to the GitHub release asset digest when SHA256SUMS is absent" {
   rm -f "$FIXTURES/SHA256SUMS"
+  hash="$(cd "$FIXTURES" && sha256sum keep-at_linux_amd64.tar.gz | cut -d' ' -f1)"
+  cat > "$FIXTURES/v1.2.3" <<EOF
+{
+  "name": "v1.2.3",
+  "assets": [
+    {
+      "name": "keep-at_linux_amd64.tar.gz",
+      "digest": "sha256:$hash"
+    }
+  ]
+}
+EOF
+  run_install
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"GitHub release digest"* ]]
+  [ -x "$INSTALL_DIR/keep-at" ]
+}
+
+@test "refuses when neither SHA256SUMS nor a GitHub asset digest is available" {
+  rm -f "$FIXTURES/SHA256SUMS"
+  printf '{"name": "v1.2.3", "assets": []}\n' > "$FIXTURES/v1.2.3"
   run_install
   [ "$status" -ne 0 ]
-  [[ "$output" == *"could not download SHA256SUMS"* ]]
+  [[ "$output" == *"has no SHA256SUMS and no GitHub digest"* ]]
+  [ ! -e "$INSTALL_DIR/keep-at" ]
+}
+
+@test "refuses when release metadata cannot be fetched for a legacy release" {
+  rm -f "$FIXTURES/SHA256SUMS" "$FIXTURES/v1.2.3"
+  run_install
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"could not download SHA256SUMS or release metadata"* ]]
   [ ! -e "$INSTALL_DIR/keep-at" ]
 }
