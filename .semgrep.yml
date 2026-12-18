@@ -25,6 +25,8 @@ rules:
     message: Do not make files or directories world-writable.
     pattern-either:
       - pattern: std::fs::set_permissions(..., std::os::unix::fs::PermissionsExt::from_mode(0o777))
+      - pattern: std::fs::set_permissions(..., PermissionsExt::from_mode(0o777))
+      - pattern: std::fs::set_permissions(..., std::fs::Permissions::from_mode(0o777))
       - pattern: std::fs::set_permissions(..., Permissions::from_mode(0o777))
 
   - id: shell-curl-pipe-to-shell

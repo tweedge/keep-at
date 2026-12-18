@@ -28,7 +28,10 @@ Keep the repository at goodbar grade A and enforce it in CI:
 
 ## Consequences
 
-Changes to workflows, scripts, tests, and dependency manifests require review
-from CODEOWNERS. A new gate regression fails the goodbar audit or `goodbar
-verify` before merge. The shared standard is documented at
-https://github.com/tweedge/goodbar.
+Changes to workflows, scripts, tests, and dependency manifests are owned by
+CODEOWNERS so they are visible and reviewable. Under the solo profile, GitHub
+requests CODEOWNERS review but does not require an approving review before
+merge (`required_approving_review_count` stays 0); switch to the `team`
+profile when a second maintainer joins. A new gate regression fails the
+goodbar audit or `goodbar verify` before merge. The shared standard is
+documented at https://github.com/tweedge/goodbar.

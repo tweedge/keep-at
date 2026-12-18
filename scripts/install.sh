@@ -59,7 +59,7 @@ asset="keep-at_${os}_${arch}.tar.gz"
 url="https://github.com/${REPO}/releases/download/${version}/${asset}"
 
 tmpdir="$(mktemp -d)"
-trap 'rm -rf "$tmpdir"' EXIT INT TERM
+trap 'rm -rf "$tmpdir"' 0 INT TERM
 
 say "downloading ${url}"
 curl -fsSL "$url" -o "${tmpdir}/${asset}" || die "download failed - is '${version}' a real release, and does it have a ${os}/${arch} build?"

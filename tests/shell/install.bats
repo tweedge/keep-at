@@ -85,6 +85,7 @@ run_install() {
   write_sums
   FAKE_ARCH=aarch64 run_install
   [ "$status" -eq 0 ]
+  [[ "$output" == *"keep-at_linux_arm64.tar.gz"* ]]
   [ -x "$INSTALL_DIR/keep-at" ]
 }
 
