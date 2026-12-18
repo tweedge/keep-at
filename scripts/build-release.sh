@@ -79,5 +79,9 @@ for target in "${TARGETS[@]}"; do
   rm -rf "$build_dir"
 done
 
+# Checksums are published with the release; install.sh verifies the archive
+# against this file before extracting or executing it.
+(cd "$OUT_DIR" && sha256sum keep-at_linux_*.tar.gz > SHA256SUMS)
+
 echo "done. artifacts in ${OUT_DIR}/"
 ls -la "$OUT_DIR"

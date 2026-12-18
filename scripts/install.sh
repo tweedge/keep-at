@@ -1,7 +1,13 @@
 #!/bin/sh
 # Installs the latest (or a specific) keep-at release for Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh | sh
+# Download and inspect before running:
+#
+#   curl -fsSL -o install.sh https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh
+#   sh install.sh
+#
+# The release archive is verified against the release's published SHA256SUMS
+# before it is extracted or executed.
 #
 # Override the version or install location with environment variables:
 #
@@ -23,6 +29,8 @@ need() {
 }
 need curl
 need tar
+need awk
+need sha256sum
 
 os="$(uname -s)"
 case "$os" in
@@ -55,6 +63,14 @@ trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
 say "downloading ${url}"
 curl -fsSL "$url" -o "${tmpdir}/${asset}" || die "download failed - is '${version}' a real release, and does it have a ${os}/${arch} build?"
+
+sums_url="https://github.com/${REPO}/releases/download/${version}/SHA256SUMS"
+say "verifying ${asset} against SHA256SUMS"
+curl -fsSL "$sums_url" -o "${tmpdir}/SHA256SUMS" || die "could not download SHA256SUMS for ${version} (releases before checksum publishing cannot be verified)"
+sum_line="$(awk -v name="${asset}" '$2 == name { print; exit }' "${tmpdir}/SHA256SUMS")"
+[ -n "$sum_line" ] || die "SHA256SUMS for ${version} has no entry for ${asset}"
+printf '%s\n' "$sum_line" > "${tmpdir}/${asset}.sha256"
+(cd "$tmpdir" && sha256sum -c "${asset}.sha256") || die "checksum verification failed for ${asset}"
 
 tar -C "$tmpdir" -xzf "${tmpdir}/${asset}"
 [ -f "${tmpdir}/keep-at" ] || die "downloaded archive did not contain a keep-at binary"

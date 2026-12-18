@@ -8,13 +8,14 @@ It's built on [rqbit](https://github.com/ikatson/rqbit) and runs on whatever Lin
 
 ### Installing
 
-The easiest way, on Linux:
+On Linux, download the install script, inspect it, then run it:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh | sh
+curl -fsSL -o install.sh https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh
+sh install.sh
 ```
 
-That fetches the latest [release](https://github.com/tweedge/keep-at/releases), picks the right binary for your architecture, and installs it to `/usr/local/bin` (or `~/.local/bin` if you're not root and can't write there). Pass `VERSION=v1.2.3` before the pipe to install a specific version instead of the latest. Prebuilt binaries cover Linux (amd64/arm64/arm/386); the install script itself is meant to be piped straight into `sh`. On other platforms, build from source below.
+That fetches the latest [release](https://github.com/tweedge/keep-at/releases), picks the right binary for your architecture, verifies the archive against the release's published `SHA256SUMS` before extracting or running anything, and installs it to `/usr/local/bin` (or `~/.local/bin` if you're not root and can't write there). Pass `VERSION=v1.2.3 sh install.sh` to install a specific version instead of the latest. Prebuilt binaries cover Linux (amd64/arm64/arm/386). On other platforms, build from source below.
 
 Or run the prebuilt image in Docker:
 
