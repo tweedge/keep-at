@@ -159,7 +159,6 @@ Provision about **512 MiB of RAM plus ~128 MiB per TB of storage** - roughly 1 G
 - [Testing](docs/TESTING.md) - the three test tiers and how to run them.
 - [Vendoring rqbit](docs/VENDORING.md) - the vendored fork and upgrade process.
 - [Releasing](docs/RELEASING.md) - versioning, release notes, and tag workflow.
-- [Decision records](docs/adr/) - architecture decisions.
 
 ## License
 

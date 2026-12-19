@@ -1,4 +1,4 @@
-# goodbar baseline for keep-at. Solo maintainer profile: pull requests,
+# goodbar configuration for keep-at. Solo maintainer profile: pull requests,
 # required checks, and CODEOWNERS cover the gates; one approving review stays
 # a recommendation until a second maintainer joins (then use profile = "team").
 [meta]

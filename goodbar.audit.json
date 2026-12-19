@@ -5,7 +5,7 @@
       "name": "keep-at",
       "profile": "solo"
     },
-    "path": ".goodbar/baseline.toml"
+    "path": "goodbar.toml"
   },
   "controls": [
     {
@@ -156,7 +156,7 @@
           "expires": null,
           "profile": "solo",
           "reason": "profile `solo`",
-          "source": ".goodbar/baseline.toml",
+          "source": "goodbar.toml",
           "tier": "recommended"
         },
         "protection": null,
@@ -399,19 +399,19 @@
       "category": "governance",
       "citations": [],
       "details": {},
-      "enforced": "`.goodbar/audit.json` exists and matches a fresh audit, so regressions in the gates are visible in review.",
+      "enforced": "`goodbar.audit.json` exists and matches a fresh audit, so regressions in the gates are visible in review.",
       "evidence": [],
       "how": "Looks for the committed audit record; `goodbar verify` reports drift against it.",
       "id": "audit-committed",
       "remediation": {
         "steps": [
-          "Run `goodbar audit . --write` and commit .goodbar/audit.json.",
+          "Run `goodbar audit . --write` and commit goodbar.audit.json.",
           "Add the audit as a required check so drift fails CI."
         ],
         "verify": "goodbar audit ."
       },
       "status": "pass",
-      "summary": "A committed audit record exists (.goodbar/audit.json).",
+      "summary": "A committed audit record exists (goodbar.audit.json).",
       "tier": "recommended",
       "title": "A current audit record is committed to the repository",
       "why": "Gates erode silently: permissions widen, checks get skipped, lint scope narrows. A committed audit turns 'the gates changed' into a diff."
@@ -492,7 +492,7 @@
         },
         {
           "file": ".github/workflows/release.yml",
-          "line": 50,
+          "line": 51,
           "text": "run: cargo test --locked"
         },
         {
@@ -1084,29 +1084,6 @@
     },
     {
       "applies_to": [
-        "*"
-      ],
-      "category": "process",
-      "citations": [],
-      "details": {},
-      "enforced": "Nothing. An ADR directory is reported as present.",
-      "evidence": [],
-      "how": "Looks for an ADR directory.",
-      "id": "decision-records",
-      "remediation": {
-        "steps": [
-          "Add docs/adr/ with a one-file-per-decision template."
-        ],
-        "verify": "goodbar audit ."
-      },
-      "status": "pass",
-      "summary": "Decision records present (docs/adr/).",
-      "tier": "recommended",
-      "title": "Architectural decisions are recorded",
-      "why": "A decision with no record cannot be reviewed or reversed knowingly. Reversal detection is mechanically computable from history; the record is what makes it legible."
-    },
-    {
-      "applies_to": [
         "github-actions"
       ],
       "category": "process",
@@ -1265,7 +1242,7 @@
       "why": "Pattern linters and syntax checkers do not answer semantic questions about shell or workflow YAML, and no single workflow scanner covers the known weakness classes (Fares, Gamage, Baudry, arXiv:2601.14455)."
     }
   ],
-  "generated": "2026-12-18T14:17:55+00:00",
+  "generated": "2026-12-19T06:33:47+00:00",
   "grade": {
     "advisory": {
       "fail": 2,
@@ -1320,7 +1297,7 @@
         "required_fail": 0,
         "required_pass": 0,
         "required_unknown": 0,
-        "summary": "The cheap alignment controls: stated intent, recorded decisions, and a review loop that closes.",
+        "summary": "The cheap alignment controls: stated intent and a review loop that closes.",
         "title": "Changes are reviewable and traceable"
       }
     ],
@@ -1329,7 +1306,7 @@
     "recommended": {
       "fail": 4,
       "na": 1,
-      "pass": 8,
+      "pass": 7,
       "unknown": 0
     },
     "required": {
@@ -1453,13 +1430,20 @@
       ],
       "control": "prompt-rules-as-enforcement",
       "reason": "Rules in AGENTS.md treated as enforcement"
+    },
+    {
+      "citations": [
+        "No published study in the evidence review measures whether ADR directories improve review or prevent harmful reversals; requiring a directory is an untested convention, and a directory check only proves someone created a folder."
+      ],
+      "control": "decision-records",
+      "reason": "Architecture decision records (ADRs)"
     }
   ],
   "profile": "solo",
   "repo": {
     "default_branch": "main",
     "name": "keep-at",
-    "path": "/home/tweedge/keep-at",
+    "path": "/tmp/opencode/work/keep-at",
     "remote": "git@github.com:tweedge/keep-at.git"
   },
   "schema": "goodbar-audit/1"
