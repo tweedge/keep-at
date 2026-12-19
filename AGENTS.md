@@ -15,7 +15,8 @@ guidance; every rule below is backed by a deterministic check.
 - `semgrep scan --config .semgrep.yml --error --exclude target --exclude vendor .`
   - enforced by the `Semgrep SAST` job in `.github/workflows/security.yml`.
 - `goodbar audit . --write` after changing a gate, then commit
-  `.goodbar/audit.json` - enforced by `Audit the gates` and `goodbar verify`.
+  `goodbar.audit.json` and `goodbar.toml` - enforced by `Audit the gates` and
+  `goodbar verify`.
 
 ## Conventions
 
