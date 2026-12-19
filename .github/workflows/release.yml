@@ -71,7 +71,7 @@ jobs:
           # "## " heading or EOF). Notes must never accumulate past
           # releases: publishing stale or rolled-up history is a bug, so a
           # missing section fails the release instead of falling back to
-          # the whole file. See the Releasing section in README.md.
+          # the whole file. See docs/RELEASING.md.
           tag="$TAG"
           notes_file="RELEASE_NOTES.md"
           if [ ! -f "$notes_file" ]; then

@@ -4,6 +4,33 @@ The decisions behind keep-at's behavior, and the reasoning for each. Written fro
 
 The central question keep-at answers is: of everything on Academic Torrents, what does *this host* hold? The answer has to balance three things at once: the network's need (poorly-seeded torrents first), the host's disk (never exceed a location's limit), and the host's RAM (piece and peer bookkeeping scales with torrent count, not bytes - see "Memory" below). Everything in this file is downstream of that triangle.
 
+## Scan flow
+
+```mermaid
+flowchart TB
+    A[Scan starts: load catalog + prior seeder floor] --> B[Maintenance]
+    B --> B1[Drop torrents removed from AT]
+    B --> B2[Refresh held seeder counts via scrape]
+    B --> B3[Evict stalled zero-seeder torrents]
+    B1 & B2 & B3 --> C[Evaluate candidates]
+    C --> C1[Fetch .torrent metadata]
+    C1 --> C2[Tracker scrape: seeders/leechers]
+    C2 --> D{Rank}
+    D -->|primary key| D1[fewest seeders first]
+    D1 -->|tie-break within band| D2[size bias from RAM:disk ratio]
+    D2 -->|bias > 0| D2a[larger torrents first]
+    D2 -->|bias < 0| D2b[smaller torrents first]
+    D2a & D2b --> E{Act per candidate}
+    E -->|disk + RAM headroom free| F[Add: download + seed]
+    E -->|disk or RAM full| G{Swap?}
+    G -->|candidate beats held by min-seed-margin<br/>and displaced set covers<br/>disk + RAM cost| H[Evict worst bias-order torrents<br/>add candidate]
+    G -->|margin or cost fails| I[Skip]
+    F & H & I --> J[Scan completes]
+    J --> K[Recompute p10 seeder floor<br/>from this scan's scrapes]
+    K --> L[Next scan uses new floor]
+    L --> A
+```
+
 ## Seeding minimally-seeded torrents
 
 What keep-at actually does is keep all its nodes from piling onto the same torrent. So rather than treating "seeds below threshold" as a simple yes-or-no, it uses a probabilistic gate: the chance a node *acts* on a candidate with `seeders` total seeds is `n = aggressiveness ^ max(0, seeders - x)`, where both `aggressiveness` and `x` are configurable (`aggressiveness`, and x is the p10 seeder floor measured from the last completed scan - see below). A 1-seeder torrent at the default 0.6 aggressiveness is a near-certainty (provided there's at least one seed to download from at all, which the availability check enforces), while a torrent with many seeds above the floor is effectively never selected. As more keep-at nodes join a torrent, the others back off automatically - mirroring the cascade intuition that if everyone grabs the same torrent, nobody covers the next one. The roll is drawn per evaluation: every candidate in every scan gets its own independent chance, and candidates that lose the roll are skipped entirely (with no logging - see "Why failed seed-scarcity rolls don't log" below).
@@ -38,7 +65,13 @@ Three mechanisms turn that model into behavior:
 - **The peer limit scales with the budget** (`peer_limit_for_budget`): 20 peers/torrent on comfortable hosts (≥4 GiB budget), stepping to 12 / 8 / 4 as the budget shrinks. Peer buffers are the dominant per-torrent term, so this is the main lever that lets a small host hold several times more torrents - at the cost of slower per-torrent swarms, the right trade for a seeder whose torrents are mostly already complete.
 - **RAM headroom gates every add** (`ram_headroom_bytes`): free-space fill refuses any candidate whose priced footprint exceeds the budget minus the summed footprints of what's held (held torrents price from their stored piece counts), and swaps require the displaced set to cover the candidate's RAM cost as well as its disk. The budget is therefore a ceiling the scan can approach but never cross, regardless of free disk - which is what lets a 512 MiB node sit safely next to a terabyte of empty disk.
 
-Recommended provisioning is **512 MiB of RAM as a base, plus ~128 MiB per TB of storage**; see the README's napkin math for the derivation. The startup log prints `budget`, `peer-limit`, `size-bias`, and `max-torrents` so the arithmetic is checkable per host.
+Recommended provisioning is **512 MiB of RAM as a base, plus ~128 MiB per TB of storage** - about 1 GiB for a 4 TB node. Measured production nodes run far inside that line: with DHT permanently disabled, a 3.8 TiB library holding the catalog's most piece-dense selection sits at ~400 MiB RSS, and a smaller node's 3.5 TiB library at ~115 MiB, so the recommendation is a safety floor, not a typical-use figure. RAM cost tracks torrent count and piece count, while disk tracks bytes, so what the slots total in bytes depends on *which* torrents urgency ranking selects: the same ~1,190 slots hold ~20 GB at a 16 MB torrent average, or ~2 TB at the 1.72 GB average of the catalog's 600 largest entries. The size bias steers RAM-short hosts toward the latter, which is what lets 1 GiB cover ~4 TB.
+
+Two notes on the shape of that line. First, the per-TB figure assumes a typical mix of piece sizes: real RAM cost is per piece (~64 B each), and piece density varies widely across the catalog, so an unusually piece-dense selection can price far above 128 MiB/TB. That case is caught by keep-at's per-candidate RAM pricing rather than by this rule of thumb - the disk sits partly empty by design rather than the node OOMing. Second, RAM above the minimum is not wasted: the OS puts it to work as page cache over the seeded data, which matters for seek-heavy hard drives.
+
+Less RAM than the recommendation works by finding and prioritizing fewer-but-larger torrents with lower RAM cost per byte (bias toward +1): a 512 MiB + 1 TB box holds ~600 large torrents and seeds hundreds of GB usefully within budget - under the provisioning line, it leans on the RAM budget and a partly-filled disk. More RAM works by finding and prioritizing numerous-but-smaller torrents with higher RAM cost each (bias toward −1): a 64 GiB box spends its ~50k slots on the small end of the catalog the big hosts skip. On a RAM-short box the disk will sit partly empty by design - free-space fill refuses anything whose RAM price exceeds remaining headroom, because the alternative is exceeding the RAM budget and OOMing the host. If the disk must be full, add RAM, not flags: no selection parameter can hold more torrents than the budget prices.
+
+`--max-ram` caps the budget below the 80% default (never above). The startup log prints `budget`, `peer-limit`, `size-bias`, and `max-torrents` so the arithmetic above is checkable per host.
 
 ## Multi-torrent swaps
 
