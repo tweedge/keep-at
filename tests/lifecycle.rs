@@ -153,7 +153,7 @@ async fn shutdown_aborts_scan_promptly() {
     .expect("engine new");
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
-    // scan_once_shutdown holds a thread_rng across await points, so its
+    // scan_once_shutdown holds a ThreadRng across await points, so its
     // future is !Send and can't go on a multi-thread spawn. Run it on a
     // LocalSet (same-thread tasks) while the test body drives shutdown.
     let local = tokio::task::LocalSet::new();

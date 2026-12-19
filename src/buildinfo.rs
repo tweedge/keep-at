@@ -64,7 +64,7 @@ pub fn is_keep_at_seeder(client_name: &str) -> bool {
 }
 
 /// Build a 20-byte peer ID from our 8-byte prefix plus randomness.
-pub fn make_peer_id(rng: &mut impl rand::RngCore) -> [u8; 20] {
+pub fn make_peer_id(rng: &mut impl rand::Rng) -> [u8; 20] {
     let mut id = [0u8; 20];
     id[..8].copy_from_slice(&PEER_ID_PREFIX);
     rng.fill_bytes(&mut id[8..]);
@@ -86,7 +86,7 @@ mod tests {
 
     #[test]
     fn peer_id_prefix() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let id = make_peer_id(&mut rng);
         assert_eq!(&id[..8], b"-KA0100-");
     }

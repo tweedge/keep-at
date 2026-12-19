@@ -74,7 +74,7 @@ pub async fn cmd_network_status(args: &NetworkStatusArgs) -> Result<()> {
     let mut items = catalog.items;
     {
         use rand::seq::SliceRandom;
-        items.shuffle(&mut rand::thread_rng());
+        items.shuffle(&mut rand::rng());
     }
 
     let started = std::time::Instant::now();

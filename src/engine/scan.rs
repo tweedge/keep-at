@@ -2051,7 +2051,7 @@ impl Engine {
         // re-probe bypasses the roll (roll < 0 beats any chance >= 0): the
         // probe bypass is bounded twice over - free space only (never
         // displaces, see below) and max_retries escalation.
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let roll = if quarantine_probe {
             -1.0
         } else {
@@ -2879,7 +2879,7 @@ fn snapshot_entries(state: &State) -> Vec<crate::live::StateEntry> {
 
 fn shuffle<T>(v: &mut [T]) {
     use rand::seq::SliceRandom;
-    v.shuffle(&mut rand::thread_rng());
+    v.shuffle(&mut rand::rng());
 }
 
 /// Why a catalog item is not a pending candidate.
