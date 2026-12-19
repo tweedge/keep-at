@@ -1,0 +1,62 @@
+# Local SAST rules for keep-at, run by the security workflow. Kept in the
+# repository so CI does not download rules at scan time.
+rules:
+  - id: rust-transmute
+    languages: [rust]
+    severity: ERROR
+    message: Avoid std::mem::transmute; use a checked conversion instead.
+    pattern-either:
+      - pattern: std::mem::transmute(...)
+      - pattern: std::mem::transmute_copy(...)
+
+  - id: rust-shell-command
+    languages: [rust]
+    severity: ERROR
+    message: Spawning a shell with Command::new is an injection risk; pass arguments directly.
+    pattern-either:
+      - pattern: std::process::Command::new("sh")
+      - pattern: std::process::Command::new("bash")
+      - pattern: std::process::Command::new("/bin/sh")
+      - pattern: std::process::Command::new("/bin/bash")
+
+  - id: rust-world-writable-file
+    languages: [rust]
+    severity: ERROR
+    message: Do not make files or directories world-writable.
+    pattern-either:
+      - pattern: std::fs::set_permissions(..., std::os::unix::fs::PermissionsExt::from_mode(0o777))
+      - pattern: std::fs::set_permissions(..., PermissionsExt::from_mode(0o777))
+      - pattern: std::fs::set_permissions(..., std::fs::Permissions::from_mode(0o777))
+      - pattern: std::fs::set_permissions(..., Permissions::from_mode(0o777))
+
+  - id: shell-curl-pipe-to-shell
+    languages: [bash]
+    severity: ERROR
+    message: Downloading and piping straight into a shell executes unverified code.
+    pattern-either:
+      - pattern: curl ... | sh
+      - pattern: curl ... | bash
+      - pattern: wget ... | sh
+      - pattern: wget ... | bash
+
+  - id: shell-eval
+    languages: [bash]
+    severity: ERROR
+    message: Avoid eval; pass arguments directly or use a case statement.
+    pattern: eval ...
+
+  - id: shell-world-writable
+    languages: [bash]
+    severity: ERROR
+    message: Do not make files or directories world-writable.
+    pattern-either:
+      - pattern: chmod 777 ...
+      - pattern: chmod -R 777 ...
+
+  - id: shell-rm-rf-root
+    languages: [bash]
+    severity: ERROR
+    message: Refusing to remove an unguarded root path.
+    pattern-either:
+      - pattern: rm -rf /
+      - pattern: rm -rf /*

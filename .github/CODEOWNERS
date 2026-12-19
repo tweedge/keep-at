@@ -1,0 +1,10 @@
+# Owners for the quality gates and the test oracle. Changes to these paths are
+# requested for review from their owner before merge.
+*               @tweedge
+
+/.github/       @tweedge
+/scripts/       @tweedge
+/tests/         @tweedge
+/Cargo.toml     @tweedge
+/Cargo.lock     @tweedge
+/Dockerfile     @tweedge

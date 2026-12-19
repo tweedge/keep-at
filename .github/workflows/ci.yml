@@ -1,30 +1,36 @@
 name: ci
 
-# Fast checks on every push and pull request: formatting, lints, and the
-# full hermetic suite (unit + integration). Live smoke tests (KEEPAT_SMOKE_*)
-# stay opt-in - they need real network access to Academic Torrents.
+# Fast checks on every push and pull request: formatting, lints, shell checks,
+# and the full hermetic suite (unit + integration). Live smoke tests
+# (KEEPAT_SMOKE_*) stay opt-in - they need real network access to Academic
+# Torrents.
 on:
   push:
   pull_request:
 
 # Least privilege: CI only reads the repo (checkout) and runs local checks.
-# (The release workflow needs contents:write to publish; this one must not.)
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: Rust checks
     runs-on: ubuntu-latest
     steps:
       # Actions are pinned to full commit SHAs (mutable tags/branches can be
       # silently repointed by their owners); bump the SHA to update.
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # vendor/ is the vendored-rqbit submodule that [patch.crates-io]
           # points at; without it cargo cannot resolve the patched crates.
           submodules: true
+          persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: clippy, rustfmt
 
@@ -36,3 +42,29 @@ jobs:
 
       - name: Tests (unit + hermetic integration)
         run: cargo test --locked
+
+  shell:
+    name: Shell checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shell tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck bats
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+
+      - name: Shell syntax
+        run: |
+          set -euo pipefail
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Shell tests
+        run: bats tests/shell

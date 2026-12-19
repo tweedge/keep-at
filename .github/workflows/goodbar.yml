@@ -1,0 +1,36 @@
+name: goodbar
+
+# Runs goodbar on every pull request and on main. The audit is static: it reads
+# the repository, executes nothing, and never writes to it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit the gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Build goodbar from a pinned commit: no binary is downloaded. The action
+      # runs the audit (online checks included, since the origin is GitHub) and
+      # installs goodbar on PATH for the verify step.
+      - uses: tweedge/goodbar@b0c5636475136a72d9172dcc4b68f13d371234ce # main
+        with:
+          fail-under: A
+
+      - name: Verify the committed audit has not drifted
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: goodbar verify .

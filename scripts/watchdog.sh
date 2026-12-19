@@ -44,14 +44,13 @@ echo "$(ts) watchdog: death detected, capturing evidence" >> "$LOG"
 
 echo "$(ts) watchdog: starting" >> "$LOG"
 mkdir -p "$DATADIR" "$STORDIR"
-RAM_ARGS=""
-[ -n "$MAX_RAM" ] && RAM_ARGS="--max-ram $MAX_RAM"
-setsid nohup "$KABIN" run \
-  --storage-location "$STORDIR" \
+set -- --storage-location "$STORDIR" \
   --storage-limit "$STORAGE_LIMIT" \
   --data-dir "$DATADIR" \
-  --port "$PORT" \
-  $RAM_ARGS \
-  --scan-interval "$SCAN_INTERVAL" \
-  >> "$DATADIR/boot-scan.log" 2>&1 &
+  --port "$PORT"
+if [ -n "$MAX_RAM" ]; then
+  set -- "$@" --max-ram "$MAX_RAM"
+fi
+set -- "$@" --scan-interval "$SCAN_INTERVAL"
+setsid nohup "$KABIN" run "$@" >> "$DATADIR/boot-scan.log" 2>&1 &
 echo "$(ts) watchdog: started pid $!" >> "$LOG"
