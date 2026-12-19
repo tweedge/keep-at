@@ -1,10 +1,7 @@
 #!/bin/sh
 # Installs the latest (or a specific) keep-at release for Linux.
 #
-# Download and inspect before running:
-#
-#   curl -fsSL -o install.sh https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh
-#   sh install.sh
+#   curl -fsSL https://raw.githubusercontent.com/tweedge/keep-at/main/scripts/install.sh | sh
 #
 # The release archive is verified against the release's published SHA256SUMS
 # (or, for legacy releases without that asset, GitHub's release-asset digest)
