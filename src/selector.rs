@@ -1,7 +1,7 @@
 //! Selection logic: which torrent most urgently needs seeding, and
 //! whether swapping to it risks a cascade.
 
-use rand::Rng;
+use rand::{Rng, RngExt};
 
 /// A torrent keep-at is considering downloading.
 #[derive(Debug, Clone)]
@@ -243,7 +243,7 @@ pub fn choose_location(free: &[u64], need: &[u64], roll: f64) -> Option<usize> {
 
 /// Draw a uniform [0,1) roll.
 pub fn roll(rng: &mut impl Rng) -> f64 {
-    rng.gen_range(0.0..1.0)
+    rng.random_range(0.0..1.0)
 }
 
 #[cfg(test)]

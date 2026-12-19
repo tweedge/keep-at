@@ -81,7 +81,7 @@ async fn floor_gates_second_scan() {
     // Scan 1 establishes floor f from counts [2,2,20,20,20,20,20,20,20,20]:
     // p10 rank ceil(10/10)=1st sorted = 2. Scan 2 introduces a 3-seeder
     // candidate with the gate at production 0.6: chance = 0.6^(3-2) = 0.6.
-    // Deterministic assertion would need roll control (thread_rng inside),
+    // Deterministic assertion would need roll control (ThreadRng inside),
     // so instead this test asserts the FLOOR INPUT is correct and gating
     // uses it: a 2-seeder candidate (chance 0.6^0 = 1.0) is always held,
     // while behavior of the 3-seeder is roll-dependent and NOT asserted.

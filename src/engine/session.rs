@@ -171,7 +171,7 @@ pub fn session_rate_limits(cfg: &Config) -> librqbit::limits::LimitsConfig {
 }
 
 fn peer_id_from_prefix() -> librqbit_core::Id20 {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let id = buildinfo::make_peer_id(&mut rng);
     librqbit_core::Id20::new(id)
 }
