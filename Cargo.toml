@@ -26,14 +26,14 @@ humantime = "2"
 librqbit = { version = "9.0.1", default-features = false, features = ["rust-tls", "http-api-client"] }
 librqbit-bencode = { package = "librqbit-bencode", version = "9.0.1", default-features = false }
 librqbit-core = { version = "9.0.1", default-features = false, features = ["sha1-ring"] }
-quick-xml = { version = "0.36", features = ["serialize"] }
+quick-xml = { version = "0.41", features = ["serialize"] }
 rand = "0.10"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
 parking_lot = "0.13"
-sysinfo = "0.30"
+sysinfo = "0.40"
 tar = "0.4"
 tokio = { version = "1", features = ["full"] }
 tracing = "0.1"

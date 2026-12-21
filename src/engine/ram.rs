@@ -105,7 +105,9 @@ pub fn size_bias_for_ratio(ram_budget: u64, disk_limit: u64) -> f64 {
 }
 
 pub fn system_total_ram() -> u64 {
-    let mut sys = sysinfo::System::new();
+    let Ok(mut sys) = sysinfo::System::new() else {
+        return 0;
+    };
     sys.refresh_memory();
     sys.total_memory()
 }
